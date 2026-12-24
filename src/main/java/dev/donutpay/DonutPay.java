@@ -117,7 +117,7 @@ public class DonutPay implements ClientModInitializer {
                 double speed = 50 + (i * 37 % (80 + tier * 25));
                 int x = bx + (int) (Math.cos(angle) * speed * t);
                 int y = 60 + (int) (Math.sin(angle) * speed * t + 60 * t * t);
-                g.fill(x, y, x + 4, y + 4, i % 2 == 0 ? 0xFFFFD700 : color);
+                g.fill(x, y, x + 2, y + 2, i % 2 == 0 ? 0xFFFFD700 : color);
             }
         }
 
@@ -126,7 +126,7 @@ public class DonutPay implements ClientModInitializer {
         float slide = age > showMs - 400 ? -(age - (showMs - 400)) / 400F * 130 : 0;
         g.pose().pushMatrix();
         g.pose().translate(cx, 60 + slide);
-        g.pose().scale(scale * (1 + tier * 0.1F), scale * (1 + tier * 0.1F));
+        g.pose().scale(scale * 0.6F, scale * 0.6F);
         g.fill(-92, -40, 92, 30, color);
         g.fill(-90, -38, 90, 28, 0xE0101010);
         g.centeredText(font, titles[tier], 0, -35, color);
