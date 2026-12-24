@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "donutpay",
+  "version": "1.0.0",
+  "name": "Donut Pay Popup",
+  "description": "Shows a pop-up effect when someone pays you on DonutSMP.",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.donutpay.DonutPay"] },
+  "depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.3", "fabric-api": "*" }
+}
