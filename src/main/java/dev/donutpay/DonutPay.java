@@ -33,9 +33,9 @@ public class DonutPay implements ClientModInitializer {
     public void onInitializeClient() {
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> read(message.getString()));
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("donutpay", "popup"), this::draw);
-        // Preview with /paytest 500k, /paytest 1m, /paytest 10m, /paytest 20m, /paytest 100m
+        // Preview with /paytest 500k, /paytest 1m, /paytest 10m, /paytest 20m, /paytest 50m, /paytest 100m
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, ctx) -> {
-            for (String amount : new String[]{"500k", "1m", "10m", "20m", "100m"}) {
+            for (String amount : new String[]{"500k", "1m", "10m", "20m", "50m", "100m"}) {
                 dispatcher.register(ClientCommands.literal("paytest").then(ClientCommands.literal(amount).executes(c -> {
                     queue.add(new Payment("TestPlayer", amount.toUpperCase()));
                     return 1;
@@ -51,9 +51,9 @@ public class DonutPay implements ClientModInitializer {
         sessionTotal += parse(m.group(2));
     }
 
-    // 0 = under 1M, 1 = 1M+, 2 = 10M+, 3 = 20M+, 4 = 100M+
+    // 0 = under 1M, 1 = 1M+, 2 = 10M+, 3 = 20M+, 4 = 50M+, 5 = 100M+
     private static int tier(double v) {
-        return v >= 100e6 ? 4 : v >= 20e6 ? 3 : v >= 10e6 ? 2 : v >= 1e6 ? 1 : 0;
+        return v >= 100e6 ? 5 : v >= 50e6 ? 4 : v >= 20e6 ? 3 : v >= 10e6 ? 2 : v >= 1e6 ? 1 : 0;
     }
 
     private static void sounds(int tier) {
@@ -63,7 +63,8 @@ public class DonutPay implements ClientModInitializer {
         if (tier >= 1) player.playSound(SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 1.0F, 1.0F);
         if (tier >= 2) player.playSound(SoundEvents.FIREWORK_ROCKET_TWINKLE, 1.0F, 1.0F);
         if (tier >= 3) player.playSound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F, 1.0F);
-        if (tier >= 4) {
+        if (tier >= 4) player.playSound(SoundEvents.WITHER_SPAWN, 0.6F, 1.0F);
+        if (tier >= 5) {
             player.playSound(SoundEvents.TOTEM_USE, 1.0F, 1.0F);
             player.playSound(SoundEvents.ENDER_DRAGON_GROWL, 0.6F, 1.2F);
         }
@@ -95,10 +96,10 @@ public class DonutPay implements ClientModInitializer {
         long age = now - start;
         int tier = tier(parse(current.amount()));
         long showMs = SHOW_MS + tier * 1000L;
-        int[] colors = {0xFFFFC107, 0xFF55FF55, 0xFF55FFFF, 0xFFFF55FF, 0xFFFF3333};
-        String[] titles = {"PAYMENT", "BIG PAYMENT", "HUGE PAYMENT", "MASSIVE PAYMENT", "JACKPOT!"};
+        int[] colors = {0xFFFFC107, 0xFF55FF55, 0xFF55FFFF, 0xFFFF55FF, 0xFFFF8800, 0xFFFF3333};
+        String[] titles = {"PAYMENT", "BIG PAYMENT", "HUGE PAYMENT", "MASSIVE PAYMENT", "INSANE PAYMENT", "JACKPOT!"};
         // 100M+ cycles through rainbow colours
-        int color = tier == 4 ? colors[(int) (age / 100 % colors.length)] : colors[tier];
+        int color = tier == 5 ? colors[(int) (age / 100 % colors.length)] : colors[tier];
         // Screen flash for 10M+, stronger for bigger payments
         if (tier >= 2 && age < 500) {
             int alpha = (int) ((1 - age / 500F) * tier * 30);
@@ -139,3 +140,4 @@ public class DonutPay implements ClientModInitializer {
         g.pose().popMatrix();
     }
 }
+
